@@ -41,7 +41,6 @@ h1, h2, h3 {
 	letter-spacing: -0.03em;
 }
 
-/* Bouton inspiré du template */
 .btn {
 	display: inline-flex;
 	align-items: center;
@@ -76,7 +75,6 @@ h1, h2, h3 {
 	border-color: var(--earth);
 }
 
-/* Conteneur flexible pour login et register */
 .auth-page {
 	min-height: 100dvh;
 	background: linear-gradient(180deg, var(--sky) 0%, var(--sky2) 78%);
@@ -136,7 +134,6 @@ h1, h2, h3 {
 	margin-bottom: 18px;
 }
 
-/* Grille flexible : 1 colonne sur petit espace, 2 colonnes si assez large */
 .auth-form {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

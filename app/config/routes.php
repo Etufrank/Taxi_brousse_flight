@@ -23,7 +23,6 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/register', [ AuthController::class, 'showRegister' ]);
 	$router->post('/register', [ AuthController::class, 'register' ]);
 
-	$router->get('/dashboard', [ AuthController::class, 'dashboard' ]);
 
 	$router->group('/api', function() use ($router) {
 		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
@@ -44,5 +43,12 @@ $router->group('', function(Router $router) use ($app) {
 		$roles = $db->fetchAll('SELECT * FROM utilisateur');
 		Flight::json($roles);
 	});
+
+	Flight::map('notFound', function () {
+    Flight::response()->status(404);
+    Flight::render('404', [
+        'uri' => Flight::request()->url,
+    ]);
+});
 
 }, [ SecurityHeadersMiddleware::class ]);

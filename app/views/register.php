@@ -3,40 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription - Taxi-Brousse</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Inscription - Lalana Be</title>
+    <link rel="stylesheet" href="/css/login.css">
 </head>
-<body>
-    <h1>Creer un compte</h1>
-
-    <?php if (!empty($error)): ?>
-        <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-    <?php endif; ?>
-
-    <form method="post" action="/register">
-        <div>
-            <label for="nom">Nom</label>
-            <input type="text" id="nom" name="nom" required>
+<body class="auth-page">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h1>Créer un compte</h1>
         </div>
+        <p class="auth-sub">Rejoignez la coopérative pour gérer vos trajets et réservations.</p>
 
-        <div>
-            <label for="prenom">Prenom</label>
-            <input type="text" id="prenom" name="prenom" required>
+        <?php if (!empty($error)): ?>
+            <p class="auth-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+
+        <form class="auth-form" method="post" action="/register">
+            <div class="field">
+                <label for="nom">Nom</label>
+                <input type="text" id="nom" name="nom" required>
+            </div>
+
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input type="text" id="prenom" name="prenom" required>
+            </div>
+
+            <div class="field full">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="field full">
+                <label for="mot_de_passe">Mot de passe</label>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" minlength="6" required>
+            </div>
+
+            <div class="auth-actions">
+                <button class="btn sun" type="submit">S'inscrire</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <span>Déjà un compte ?</span>
+            <a href="/login">Se connecter</a>
         </div>
-
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
-        </div>
-
-        <div>
-            <label for="mot_de_passe">Mot de passe</label>
-            <input type="password" id="mot_de_passe" name="mot_de_passe" minlength="6" required>
-        </div>
-
-        <button type="submit">S'inscrire</button>
-    </form>
-
-    <p><a href="/login">Deja un compte ? Se connecter</a></p>
+    </div>
 </body>
 </html>
