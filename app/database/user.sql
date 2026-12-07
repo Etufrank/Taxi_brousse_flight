@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     email TEXT NOT NULL UNIQUE,
     mot_de_passe_hash TEXT NOT NULL,
     actif INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), 
     FOREIGN KEY (role_id) REFERENCES role(id)
 );
 
