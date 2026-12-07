@@ -1,0 +1,48 @@
+<?php
+
+use app\controllers\ApiExampleController;
+use app\controllers\AuthController;
+use app\middlewares\SecurityHeadersMiddleware;
+use flight\Engine;
+use flight\net\Router;
+
+/**
+ * @var Router $router
+ * @var Engine $app
+ */
+
+$router->group('', function(Router $router) use ($app) {
+
+	$router->get('/', function() {
+		Flight::redirect('/login');
+	});
+
+	$router->get('/login', [ AuthController::class, 'showLogin' ]);
+	$router->post('/login', [ AuthController::class, 'login' ]);
+
+	$router->get('/register', [ AuthController::class, 'showRegister' ]);
+	$router->post('/register', [ AuthController::class, 'register' ]);
+
+	$router->get('/dashboard', [ AuthController::class, 'dashboard' ]);
+
+	$router->group('/api', function() use ($router) {
+		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
+		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
+		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
+	});
+
+	$router->get('/test-db', function () {
+		$db = Flight::db();
+		$roles = $db->fetchAll('SELECT * FROM role');
+		Flight::json($roles);
+	});
+
+
+
+	$router->get('/test-user', function () {
+		$db = Flight::db();
+		$roles = $db->fetchAll('SELECT * FROM utilisateur');
+		Flight::json($roles);
+	});
+
+}, [ SecurityHeadersMiddleware::class ]);
