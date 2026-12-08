@@ -23,7 +23,7 @@
 ## Prérequis : niveau 1 validé
 
 - [oui] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [non] Les rôles et la protection des routes fonctionnent
+- [oui] Les rôles et la protection des routes fonctionnent
 - [non] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [non] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [non] Le `README` permet de lancer le projet

@@ -137,8 +137,8 @@ Le serveur renvoie ensuite les résultats correspondants à travers le réseau j
 |---|---|---|---|
 | Inscription | [oui] | 7/12 | ETU 1 |
 | Connexion avec mot de passe haché | [oui] | 7/12 | ETU 1 |
-| Déconnexion | [non] | … | … |
-| Protection des pages selon le rôle | [non] | … | … |
+| Déconnexion | [oui] | 8/12 | ETU 1 et 2 |
+| Protection des pages selon le rôle | [oui] | 8/12 | ETU 2 |
 | Contrôle des droits sur chaque route | [non] | … | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
