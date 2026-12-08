@@ -50,8 +50,8 @@
 
 ## Étape 2 : Environnement
 
-- [oui] PHP installé (version : …)
-- [oui] Composer installé (version : …)
+- [oui] PHP installé (version : PHP 8.3.6)
+- [oui] Composer installé (version : Composer version 2.7.1)
 - [oui] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [oui] Environnement identique ou comparable chez les deux membres
 
@@ -82,7 +82,11 @@ Le serveur renvoie ensuite les résultats correspondants à travers le réseau j
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Gerer les vehicules | interdit | interdit | Autorise | Autorise |
+| se connecter/login | autorise(connexion/deconnexion) | autorise(connexion/deconnexion) | autorise(connexion/deconnexion) | autorise(connexion/deconnexion) |
+| Gerer les clients et reservation | interdit | interdit | Autorise | Autorise |
+| Gerer les utilisateurs et leurs roles | interdit | interdit | Interdit | Autorise |
+| Reserver une place et consulter ses reservations | interdit | Autorise | Autorise | Autorise |
 
 **Pistes de recherche traitées :**
 
