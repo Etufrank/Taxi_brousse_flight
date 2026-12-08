@@ -1,0 +1,8 @@
+php -r "
+\$db = new PDO('sqlite:app/database/database.sqlite');
+\$db->exec('PRAGMA foreign_keys = ON;');
+\$db->exec(\"INSERT OR IGNORE INTO role (id, code, libelle) VALUES (1, 'admin', 'Administrateur'), (2, 'user', 'Utilisateur'), (3, 'visiteur', 'Visiteur'), (4, 'gestionnaire', 'Gestionnaire');\");
+\$stmt = \$db->prepare('INSERT INTO utilisateur (nom, prenom, email, mot_de_passe_hash, role_id, actif) VALUES (?, ?, ?, ?, ?, ?)');
+\$stmt->execute(['Admin', 'Lalana Be', 'admin@lalanabe.mg', password_hash('admin', PASSWORD_DEFAULT), 1, 1]);
+echo 'Admin cree avec succes' . PHP_EOL;
+"
