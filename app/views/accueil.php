@@ -12,6 +12,7 @@
             <a href="/" class="logo">TAXI-BROUSSE</a>
             <nav class="nav">
                 <a href="#presentation">Présentation</a>
+                <a href="#trajets">Trajets</a>
                 <a href="#contact">Contact</a>
                 <a href="/login" class="btn-primary">Se connecter</a>
             </nav>
@@ -29,6 +30,47 @@
                     <a href="/login" class="btn-primary">Se connecter</a>
                     <a href="/register" class="btn-ghost">Créer un compte</a>
                 </div>
+            </section>
+
+            <section id="trajets" style="margin-bottom: 36px;">
+                <p class="greeting">Prochains départs</p>
+                <?php if (empty($trajets)): ?>
+                    <article class="card">
+                        <h2>Aucun trajet disponible</h2>
+                        <p>Aucun départ n'est programmé pour le moment.</p>
+                    </article>
+                <?php else: ?>
+                    <div class="info-grid">
+                        <?php foreach ($trajets as $trajet): ?>
+                            <article class="card">
+                                <h2>
+                                    <?= htmlspecialchars((string) ($trajet['lieu_depart'] ?? 'Départ #' . $trajet['id_lieu_depart']), ENT_QUOTES, 'UTF-8') ?>
+                                    &rarr;
+                                    <?= htmlspecialchars((string) ($trajet['lieu_arrivee'] ?? 'Arrivée #' . $trajet['id_lieu_arrivee']), ENT_QUOTES, 'UTF-8') ?>
+                                </h2>
+                                <p>
+                                    Départ : <?= htmlspecialchars((string) $trajet['date_depart'], ENT_QUOTES, 'UTF-8') ?>
+                                    à <?= htmlspecialchars((string) $trajet['heure_depart'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                                <?php if (isset($trajet['distance_km'], $trajet['prix_personne'])): ?>
+                                    <p>
+                                        <?= (int) $trajet['distance_km'] ?> km &middot;
+                                        <?= number_format((int) $trajet['prix_personne'], 0, ',', ' ') ?> Ar
+                                    </p>
+                                <?php endif; ?>
+                                <?php if (isset($trajet['vehicule_marque'], $trajet['numero_matricule'])): ?>
+                                    <p>
+                                        Véhicule : <?= htmlspecialchars((string) $trajet['vehicule_marque'], ENT_QUOTES, 'UTF-8') ?>
+                                        (<?= htmlspecialchars((string) $trajet['numero_matricule'], ENT_QUOTES, 'UTF-8') ?>)
+                                    </p>
+                                <?php endif; ?>
+                                <p>
+                                    Statut : <?= htmlspecialchars((string) $trajet['statut'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </section>
 
             <section class="info-grid" id="contact">
