@@ -46,11 +46,7 @@ $router->group('', function (Router $router) {
         $router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
     });
 
-    $router->get('/test-db', function () {
-        $db = Flight::db();
-        $roles = $db->fetchAll('SELECT * FROM role');
-        Flight::json($roles);
-    });
+ 
 
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
     $router->post('/forgot-password', [AuthController::class, 'sendResetLink']);
@@ -59,11 +55,7 @@ $router->group('', function (Router $router) {
 
 
 	$router->get('/logout', [AuthController::class, 'logout']);
-    $router->get('/test-user', function () {
-        $db = Flight::db();
-        $roles = $db->fetchAll('SELECT * FROM utilisateur');
-        Flight::json($roles);
-    });
+ 
 
     Flight::map('notFound', function () {
         Flight::response()->status(404);
