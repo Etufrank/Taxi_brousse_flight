@@ -13,9 +13,11 @@ use flight\net\Router;
 
 $router->group('', function(Router $router) use ($app) {
 
-	/*$router->get('/', function() {
-		Flight::redirect('/dashboard');
-	});*/
+
+$router->get('/',function(){
+	FLight::render('accueil');
+});
+
 
 	$router->get('/dashboard', function() {
 		Flight::render('dashboard');
@@ -23,6 +25,8 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/login', [ AuthController::class, 'showLogin' ]);
 	$router->post('/login', [ AuthController::class, 'login' ]);
+	Flight::route('GET /', [HomeController::class, 'index']);
+	Flight::route('GET /clients/accueil', [AuthController::class, 'login']);
 
 	$router->get('/register', [ AuthController::class, 'showRegister' ]);
 	$router->post('/register', [ AuthController::class, 'register' ]);

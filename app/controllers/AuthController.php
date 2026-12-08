@@ -43,7 +43,25 @@ class AuthController
         $_SESSION['role_id'] = (int) $user['role_id'];
         $_SESSION['nom'] = $user['nom'];
 
-        Flight::redirect('/dashboard');
+      if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        
+        $role = $_SESSION['role'] ?? 'visiteur';
+
+        if ($role === 'visiteur') {
+            Flight::redirect('/clients/accueil');
+            return;
+        }
+
+
+        if ($role === 'admin') {
+            Flight::redirect('/admin/dashboard');
+            return;
+        }
+
+        Flight::redirect('/client/accueil');
     }
 
     public static function logout(): void
