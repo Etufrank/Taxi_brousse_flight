@@ -39,7 +39,7 @@
 
 - [oui] Contexte et nom du projet choisis
 - [oui] Dépôt Git partagé créé, les deux membres y ont accès
-- [oui] `.gitignore` en place (au minimum `vendor/`)
+- [oui] `.gitignore` en place (au minimum `vendor/ et database.sqlite`)
 - [oui] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
@@ -92,8 +92,9 @@ Le serveur renvoie ensuite les résultats correspondants à travers le réseau j
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
-
+| Sécurité des mots de passe et sessions | Les mots de passe doivent être hachés avec password_hash() (algorithme PASSWORD_DEFAULT ou PASSWORD_BCRYPT) et vérifiés via password_verify(), jamais stockés en clair. Après connexion, l'identifiant et le rôle de l'utilisateur sont stockés en session PHP ($_SESSION), en régénérant l'ID de session pour limiter le risque de fixation de session | w3School |
+| Routage FlightPHP et contrôle d'accès | FlightPHP associe chaque URL et méthode HTTP (GET, POST) à une fonction ou un contrôleur. Le contrôle des droits s'effectue avant l'exécution de l'action sensible en vérifiant la session et le rôle courant, afin de bloquer ou rediriger les accès non autorisés | Gemini |
+|Requêtes préparées PDO et SQLite|Avec PDO et SQLite, toutes les requêtes recevant des données utilisateur doivent utiliser des paramètres préparés (prepare + execute) afin d'éviter l'injection SQL. Il est aussi conseillé d'activer le mode d'exception (PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION) et les clés étrangères SQLite (PRAGMA foreign_keys = ON;).|Gemini|
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
