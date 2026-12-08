@@ -23,4 +23,7 @@ INSERT OR IGNORE INTO role (id, code, libelle) VALUES
     (2, 'user', 'Utilisateur');
 
 
+INSERT OR IGNORE INTO role (id, code, libelle) VALUES
+    (3, 'visiteur', 'Visiteur'),
+    (4, 'gestionnaire', 'Gestionnaire');
     
