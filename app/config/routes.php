@@ -13,8 +13,12 @@ use flight\net\Router;
 
 $router->group('', function(Router $router) use ($app) {
 
-	$router->get('/', function() {
-		Flight::redirect('/login');
+	/*$router->get('/', function() {
+		Flight::redirect('/dashboard');
+	});*/
+
+	$router->get('/dashboard', function() {
+		Flight::render('dashboard');
 	});
 
 	$router->get('/login', [ AuthController::class, 'showLogin' ]);

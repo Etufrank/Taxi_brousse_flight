@@ -40,7 +40,7 @@
 - [oui] Contexte et nom du projet choisis
 - [oui] Dépôt Git partagé créé, les deux membres y ont accès
 - [oui] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [oui] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -52,7 +52,7 @@
 
 - [oui] PHP installé (version : …)
 - [oui] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [oui] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [oui] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
