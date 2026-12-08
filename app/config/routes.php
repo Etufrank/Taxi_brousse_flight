@@ -36,6 +36,11 @@ $router->group('', function(Router $router) use ($app) {
 		Flight::json($roles);
 	});
 
+	$router->get('/forgot-password', [ AuthController::class, 'showForgotPassword' ]);
+	$router->post('/forgot-password', [ AuthController::class, 'sendResetLink' ]);
+	$router->get('/reset-password', [ AuthController::class, 'showResetPassword' ]);
+	$router->post('/reset-password', [ AuthController::class, 'resetPassword' ]);
+
 
 
 	$router->get('/test-user', function () {

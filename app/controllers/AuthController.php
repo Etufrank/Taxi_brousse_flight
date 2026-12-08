@@ -143,4 +143,98 @@ class AuthController
 
         Flight::redirect('/users');
     }
+    public static function showForgotPassword(): void
+    {
+        self::startSession();
+        Flight::render('forgot_password', [
+            'error' => null,
+            'resetLink' => null,
+        ]);
+    }
+
+    public static function sendResetLink(): void
+    {
+        self::startSession();
+
+        $email = trim((string) (Flight::request()->data->email ?? ''));
+        if ($email === '') {
+            Flight::render('forgot_password', [
+                'error' => 'Veuillez entrer votre adresse email.',
+                'resetLink' => null,
+            ]);
+            return;
+        }
+
+        $user = UserModel::findByEmail($email);
+        if (!$user || !(int) $user['actif']) {
+            Flight::render('forgot_password', [
+                'error' => 'Aucun compte actif trouvé avec cet email.',
+                'resetLink' => null,
+            ]);
+            return;
+        }
+
+        $token = bin2hex(random_bytes(16));
+        $_SESSION['reset_token'] = $token;
+        $_SESSION['reset_user_id'] = (int) $user['id'];
+        $_SESSION['reset_expires'] = time() + 900; // Valide 15 minutes
+
+        Flight::render('forgot_password', [
+            'error' => null,
+            'resetLink' => '/reset-password?token=' . $token,
+        ]);
+    }
+
+    public static function showResetPassword(): void
+    {
+        self::startSession();
+
+        $token = (string) (Flight::request()->query->token ?? '');
+        $valid = isset($_SESSION['reset_token'], $_SESSION['reset_expires'])
+            && hash_equals($_SESSION['reset_token'], $token)
+            && time() <= (int) $_SESSION['reset_expires'];
+
+        Flight::render('reset_password', [
+            'error' => $valid ? null : 'Lien invalide ou expiré. Recommencez la demande.',
+            'valid' => $valid,
+            'token' => $token,
+        ]);
+    }
+
+    public static function resetPassword(): void
+    {
+        self::startSession();
+
+        $req = Flight::request()->data;
+        $token = (string) ($req->token ?? '');
+        $password = (string) ($req->mot_de_passe ?? '');
+        $confirm = (string) ($req->confirmation ?? '');
+
+        $valid = isset($_SESSION['reset_token'], $_SESSION['reset_user_id'], $_SESSION['reset_expires'])
+            && hash_equals($_SESSION['reset_token'], $token)
+            && time() <= (int) $_SESSION['reset_expires'];
+
+        if (!$valid) {
+            Flight::render('reset_password', [
+                'error' => 'Session de réinitialisation expirée.',
+                'valid' => false,
+                'token' => '',
+            ]);
+            return;
+        }
+
+        if (strlen($password) < 6 || $password !== $confirm) {
+            Flight::render('reset_password', [
+                'error' => 'Mot de passe invalide (6 caractères min. et confirmation identique).',
+                'valid' => true,
+                'token' => $token,
+            ]);
+            return;
+        }
+
+        UserModel::updatePassword((int) $_SESSION['reset_user_id'], $password);
+
+        unset($_SESSION['reset_token'], $_SESSION['reset_user_id'], $_SESSION['reset_expires']);
+        Flight::redirect('/login');
+    }
 }

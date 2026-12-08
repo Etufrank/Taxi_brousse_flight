@@ -223,4 +223,22 @@ h1, h2, h3 {
 	* {
 		transition: none !important;
 	}
+
+.auth-success {
+	background: #e6f4ee;
+	border: 2px solid var(--leaf);
+	color: var(--leaf);
+	border-radius: 14px;
+	padding: 12px 14px;
+	font-size: 0.92rem;
+	font-weight: 700;
+	margin-bottom: 18px;
+}
+
+.auth-success a {
+	display: inline-block;
+	margin-top: 6px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
 }

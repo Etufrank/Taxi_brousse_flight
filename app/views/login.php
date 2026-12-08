@@ -30,6 +30,7 @@
 
             <div class="auth-actions">
                 <button class="btn sun" type="submit">Se connecter</button>
+                <a class="btn" href="/forgot-password">Mot de passe oublié ?</a>
             </div>
         </form>
 

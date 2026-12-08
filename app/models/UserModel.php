@@ -99,4 +99,14 @@ class UserModel
 
         return true;
     }
+    public static function updatePassword(int $id, string$newPassword): bool
+    {
+        $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+        Flight::db()->runQuery(
+            'UPDATE utilisateur SET mot_de_passe_hash = ? WHERE id = ?',
+            [$hash,$id]
+        );
+
+        return true;
+    }
 }
