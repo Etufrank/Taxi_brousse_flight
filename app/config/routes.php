@@ -7,6 +7,7 @@ use app\helpers\helper;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
+use app\controllers\TrajetController;
 
 /**
  * @var Router $router
@@ -15,17 +16,8 @@ use flight\net\Router;
 
 $router->group('', function (Router $router) {
 
-    $router->get('/', function () {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        $role = $_SESSION['role'] ?? 'visiteur';
-        if ($role === 'visiteur') {
-            Flight::render('accueil');
-            return;
-        }
-        Flight::render('accueil');
-    });
+    $router->get('/', [TrajetController::class, 'index']);
+
 
     $router->get('/clients/accueil', [ClientController::class, 'accueil']);
 
@@ -46,8 +38,7 @@ $router->group('', function (Router $router) {
         $router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
     });
 
- 
-
+	
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
     $router->post('/forgot-password', [AuthController::class, 'sendResetLink']);
     $router->get('/reset-password', [AuthController::class, 'showResetPassword']);

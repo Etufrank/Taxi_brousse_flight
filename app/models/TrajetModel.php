@@ -40,4 +40,34 @@ class TrajetModel
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public static function create(array $data): int
+    {
+        Flight::db()->runQuery(
+            'INSERT INTO trajet (id_ppt, id_lieu_depart, id_lieu_arrivee, id_vehicule, date_depart, heure_depart, statut) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [
+                $data['id_ppt'],
+                $data['id_lieu_depart'],
+                $data['id_lieu_arrivee'],
+                $data['id_vehicule'],
+                $data['date_depart'],
+                $data['heure_depart'],
+                $data['statut'] ?? 'programmé',
+            ]
+        );
+
+        return Flight::db()->lastInsertId();
+    }
+
+    public static function terminer_course(int $id, string $statut = 'terminé'): bool
+    {
+    $stmt = Flight::db()->runQuery(
+        'UPDATE trajet SET statut = ? WHERE id = ?',
+        [$statut, $id]
+    );
+
+    return $stmt->rowCount() > 0;
+    }   
+
 }
