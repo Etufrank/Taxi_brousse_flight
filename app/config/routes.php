@@ -57,6 +57,8 @@ $router->group('', function (Router $router) {
     $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
     $router->post('/reset-password', [AuthController::class, 'resetPassword']);
 
+
+	$router->get('/logout', [AuthController::class, 'logout']);
     $router->get('/test-user', function () {
         $db = Flight::db();
         $roles = $db->fetchAll('SELECT * FROM utilisateur');
