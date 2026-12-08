@@ -3,6 +3,7 @@
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\ClientController;
+use app\helpers\helper;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -29,8 +30,8 @@ $router->group('', function (Router $router) {
     $router->get('/clients/accueil', [ClientController::class, 'accueil']);
 
     $router->get('/admin/dashboard', function () {
-    
-        Flight::render('dashboard');
+		helper::requireRole(1);
+        Flight::render('admin/dashboard');
     });
 
     $router->get('/login', [AuthController::class, 'showLogin']);

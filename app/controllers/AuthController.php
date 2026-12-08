@@ -14,6 +14,9 @@ class AuthController
         }
     }
 
+
+  
+
     public static function showLogin(): void
     {
         Flight::render('login', ['error' => null]);

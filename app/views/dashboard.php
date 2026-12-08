@@ -6,6 +6,6 @@
     <title>Dashboard taxi-brousse</title>
 </head>
 <body>
-    
+    <h1>dashboard</h1>
 </body>
 </html>
