@@ -20,10 +20,10 @@ $router->group('', function (Router $router) {
         }
         $role = $_SESSION['role'] ?? 'visiteur';
         if ($role === 'visiteur') {
-            Flight::redirect('/clients/accueil');
+            Flight::render('accueil');
             return;
         }
-        Flight::redirect('/clients/accueil');
+        Flight::render('accueil');
     });
 
     $router->get('/clients/accueil', [ClientController::class, 'accueil']);
