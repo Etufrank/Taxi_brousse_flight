@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     FOREIGN KEY (role_id) REFERENCES role(id)
 );
 
+
+ INSERT INTO utilisateur (role_id, nom, prenom, email, mot_de_passe_hash, actif) VALUES
+    (1, 'Admin', 'User', 'admin@example.com', 'tsito', 1);
 INSERT OR IGNORE INTO role (id, code, libelle) VALUES
     (1, 'admin', 'Administrateur'),
     (2, 'user', 'Utilisateur');
