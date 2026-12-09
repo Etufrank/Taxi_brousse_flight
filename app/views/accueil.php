@@ -67,6 +67,11 @@
                                 <p>
                                     Statut : <?= htmlspecialchars((string) $trajet['statut'], ENT_QUOTES, 'UTF-8') ?>
                                 </p>
+                                <?php if (!empty($trajet['reservable'])): ?>
+                                    <p class="card-action">
+                                        <a class="btn-primary" href="/reservation/<?= (int) $trajet['id'] ?>">Choisir mes places</a>
+                                    </p>
+                                <?php endif; ?>
                             </article>
                         <?php endforeach; ?>
                     </div>

@@ -138,6 +138,114 @@ a {
     color: #9ca3af;
 }
 
+.card-action {
+    margin-top: 14px;
+}
+
+.reservation-success {
+    margin-bottom: 36px;
+    border-color: rgba(34, 197, 94, 0.4);
+}
+
+.reservation-success p {
+    color: #86efac;
+}
+
+.reservation-error {
+    margin-bottom: 16px;
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.reservation-error p {
+    color: #fca5a5;
+}
+
+.seat-card {
+    margin-bottom: 36px;
+}
+
+.seat-legend {
+    display: flex;
+    gap: 18px;
+    color: #9ca3af;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+}
+
+.seat-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.seat-legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+.seat-legend-free {
+    background: #d1fae5;
+}
+
+.seat-legend-taken {
+    background: #4b2025;
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(74px, 1fr));
+    gap: 12px;
+}
+
+.seat-option {
+    display: flex;
+    min-height: 76px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 10px;
+    border: 1px solid #2f333b;
+    border-radius: 12px;
+    background: #111214;
+    cursor: pointer;
+}
+
+.seat-option:has(input:checked) {
+    border-color: #86efac;
+    background: #14231a;
+}
+
+.seat-option input {
+    accent-color: #86efac;
+    margin-bottom: 3px;
+}
+
+.seat-option span {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.seat-option small {
+    color: #9ca3af;
+}
+
+.seat-option-taken {
+    color: #9ca3af;
+    background: #202329;
+    border-color: #2a2e36;
+    cursor: not-allowed;
+}
+
+.seat-option-taken input {
+    cursor: not-allowed;
+}
+
+.seat-actions {
+    margin-top: 20px;
+}
+
 /* Pages Auth & 404 */
 body.auth-page {
     display: flex;
@@ -273,6 +381,7 @@ body.auth-page {
         grid-template-columns: 1fr;
     }
 
+<<<<<<< HEAD
 /* Empêche les colonnes côte à côte (Nom / Prénom) de dépasser de la carte */
 .form-row {
     display: grid;
@@ -309,3 +418,9 @@ textarea {
     opacity: 0.9;
 }
 }
+=======
+    .seat-grid {
+        grid-template-columns: repeat(3, minmax(74px, 1fr));
+    }
+}
+>>>>>>> 2ae8d3deed752c7fa26d8eb08cae845291e0206a

@@ -22,38 +22,56 @@ class AuthController
         Flight::render('login', ['error' => null]);
     }
 
-    public static function login(): void
-    {
-        self::startSession();
+    
 
-        $req = Flight::request()->data;
-        $email = trim((string) ($req->email ?? ''));
-        $password = (string) ($req->mot_de_passe ?? '');
+ public static function login(): void
+{
+    self::startSession();
 
-        if ($email === '' || $password === '') {
-            Flight::render('login', ['error' => 'Email et mot de passe requis.']);
-            return;
-        }
+    $req = Flight::request()->data;
+    $email = trim((string) ($req->email ?? ''));
+    $password = (string) ($req->mot_de_passe ?? '');
 
-        $user = UserModel::findByEmail($email);
+    $user = UserModel::findByEmail($email);
 
-        if (!$user || !(int) $user['actif'] || !password_verify($password, $user['mot_de_passe_hash'])) {
-            Flight::render('login', ['error' => 'Identifiants invalides.']);
-            return;
-        }
-
-        $_SESSION['user_id'] = (int) $user['id'];
-        $_SESSION['role_id'] = (int) $user['role_id'];
-        $_SESSION['nom'] = $user['nom'];
-$role = $_SESSION['role'] ?? 'visiteur';
-
-         if((int) $user['role_id'] === 1) {
-            Flight::redirect('/admin/dashboard');
+    if (
+        $email === '' ||
+        $password === '' ||
+        !$user ||
+        !(int) $user['actif'] ||
+        !password_verify($password, $user['mot_de_passe_hash'])
+    ) {
+        Flight::render('login', ['error' => 'Identifiants invalides.']);
         return;
-        }elseif ((int) $user['role_id'] === 2){
-            Flight::redirect('/clients/accueil');
-        }
     }
+
+    session_regenerate_id(true);
+
+    $_SESSION['user_id'] = (int) $user['id'];
+    $_SESSION['role_id'] = (int) $user['role_id'];
+    $_SESSION['nom'] = $user['nom'];
+    $_SESSION['prenom'] = $user['prenom'];
+    $_SESSION['email'] = $user['email'];
+
+    if ((int) $user['role_id'] === 1) {
+        Flight::redirect('/admin/dashboard');
+        return;
+    }
+
+    if ((int) $user['role_id'] === 2) {
+        $pendingTripId = (int) ($_SESSION['trajet_en_attente'] ?? 0);
+        if ($pendingTripId > 0) {
+            unset($_SESSION['trajet_en_attente']);
+            Flight::redirect('/reservation/' . $pendingTripId);
+            return;
+        }
+
+        Flight::redirect('/clients/accueil');
+        return;
+    }
+
+    Flight::render('login', ['error' => 'Rôle utilisateur non reconnu.']);
+}
 
     public static function logout(): void
     {

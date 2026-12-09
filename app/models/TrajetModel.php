@@ -27,14 +27,18 @@ class TrajetModel
                 v.nombre_places,
                 t.date_depart,
                 t.heure_depart,
-                t.statut
+                t.statut,
+                CASE
+                    WHEN t.statut = \'programme\'
+                     AND datetime(t.date_depart || \' \' || t.heure_depart) >= datetime(\'now\')
+                    THEN 1 ELSE 0
+                END AS reservable
             FROM trajet t
             INNER JOIN ppt p ON t.id_ppt = p.id
             INNER JOIN lieu ld ON t.id_lieu_depart = ld.id
             INNER JOIN lieu la ON t.id_lieu_arrivee = la.id
             INNER JOIN vehicule v ON t.id_vehicule = v.id
-            ORDER BY t.date_depart ASC, t.heure_depart ASC, t.id ASC
-        ';
+            ORDER BY t.date_depart ASC, t.heure_depart ASC, t.id ASC';
 
         $stmt = Flight::db()->runQuery($sql);
 
