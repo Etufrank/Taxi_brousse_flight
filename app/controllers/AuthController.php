@@ -59,6 +59,13 @@ class AuthController
     }
 
     if ((int) $user['role_id'] === 2) {
+        $pendingTripId = (int) ($_SESSION['trajet_en_attente'] ?? 0);
+        if ($pendingTripId > 0) {
+            unset($_SESSION['trajet_en_attente']);
+            Flight::redirect('/reservation/' . $pendingTripId);
+            return;
+        }
+
         Flight::redirect('/clients/accueil');
         return;
     }

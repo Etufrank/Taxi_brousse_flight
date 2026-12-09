@@ -184,8 +184,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 |  |
-| Membre 2 | … |
+| Membre 1 | Creation page et affichage liste/login/logout/reset-password |
+| Membre 2 | Securisation route,adaptation controlleur |
 
 ---
 

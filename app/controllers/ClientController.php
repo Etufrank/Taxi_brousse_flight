@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\helpers\helper;
+use app\models\ReservationModel;
 use app\models\TrajetModel;
 use app\models\UserModel;
 use Flight;
@@ -21,9 +22,14 @@ class ClientController
             return;
         }
 
+        $reservationMessage = $_SESSION['reservation_message'] ?? null;
+        unset($_SESSION['reservation_message']);
+
         Flight::render('clients/accueil', [
             'user' => $user,
             'trajets' => TrajetModel::getAll(),
+            'reservations' => ReservationModel::getByUserId((int) $user['id']),
+            'reservationMessage' => $reservationMessage,
         ]);
     }
 }

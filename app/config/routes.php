@@ -3,6 +3,7 @@
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\ClientController;
+use app\controllers\ReservationController;
 use app\helpers\helper;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -20,6 +21,8 @@ $router->group('', function (Router $router) {
 
 
     $router->get('/clients/accueil', [ClientController::class, 'accueil']);
+    $router->get('/reservation/@id:[0-9]+', [ReservationController::class, 'show']);
+    $router->post('/reservations', [ReservationController::class, 'store']);
 
     $router->get('/admin/dashboard', function () {
 		helper::requireRole(1);

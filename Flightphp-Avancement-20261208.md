@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | À faire | 09/12 |
+| 2 | Commandes et lignes de commande | À faire |  |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 6 | Tableau de bord | À faire | En cours |
+| 7 | Profil et paramètres | À faire | En cours |
+| 8 | Navigation et retours à l'utilisateur | À faire | 08/12 |
+| 9 | Design finalisé | À faire | En cours |
+| 10 | Jalon final et démonstration | À faire | En cours |
 
 ---
 
@@ -55,7 +55,7 @@
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
 | Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
+| Détail d'un produit | [Oui] | 08/12 | ETU 1 |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 

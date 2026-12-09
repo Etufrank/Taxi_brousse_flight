@@ -36,6 +36,12 @@
                 </div>
             </section>
 
+            <?php if (!empty($reservationMessage)): ?>
+                <article class="card reservation-success" role="status" style="margin-bottom: 36px;">
+                    <p><?= htmlspecialchars((string) $reservationMessage, ENT_QUOTES, 'UTF-8') ?></p>
+                </article>
+            <?php endif; ?>
+
             <section id="trajets" style="margin-bottom: 36px;">
                 <p class="greeting">Prochains départs</p>
                 <?php if (empty($trajets)): ?>
@@ -74,6 +80,41 @@
                                 <p>
                                     Statut : <?= htmlspecialchars((string) ($trajet['statut'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                                 </p>
+                                <?php if (!empty($trajet['reservable'])): ?>
+                                    <p class="card-action">
+                                        <a class="btn-primary" href="/reservation/<?= (int) $trajet['id'] ?>">Choisir mes places</a>
+                                    </p>
+                                <?php endif; ?>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <section id="mes-reservations" style="margin-bottom: 36px;">
+                <p class="greeting">Mes réservations</p>
+                <?php if (empty($reservations)): ?>
+                    <article class="card">
+                        <h2>Aucune réservation</h2>
+                        <p>Les réservations que tu confirmeras apparaîtront ici.</p>
+                    </article>
+                <?php else: ?>
+                    <div class="info-grid">
+                        <?php foreach ($reservations as $reservation): ?>
+                            <article class="card">
+                                <h2>
+                                    <?= htmlspecialchars((string) $reservation['lieu_depart'], ENT_QUOTES, 'UTF-8') ?>
+                                    &rarr;
+                                    <?= htmlspecialchars((string) $reservation['lieu_arrivee'], ENT_QUOTES, 'UTF-8') ?>
+                                </h2>
+                                <p>
+                                    Départ : <?= htmlspecialchars((string) $reservation['date_depart'], ENT_QUOTES, 'UTF-8') ?>
+                                    à <?= htmlspecialchars((string) $reservation['heure_depart'], ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                                <p>Places : <?= htmlspecialchars((string) ($reservation['places'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+                                <p>Nombre de places : <?= (int) $reservation['nombre_places'] ?></p>
+                                <p>Total : <?= number_format((int) $reservation['prix_personne'] * (int) $reservation['nombre_places'], 0, ',', ' ') ?> Ar</p>
+                                <p>État : <?= htmlspecialchars((string) $reservation['statut'], ENT_QUOTES, 'UTF-8') ?></p>
                             </article>
                         <?php endforeach; ?>
                     </div>
