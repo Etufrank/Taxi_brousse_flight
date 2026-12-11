@@ -9,9 +9,57 @@ use PDO;
 
 class TrajetModel
 {
-    public static function getAll(): array
+    public static function getAll(array $filters = []): array
     {
-        $sql = '
+        $q = trim((string) ($filters['q'] ?? ''));
+        $statut = trim((string) ($filters['statut'] ?? ''));
+        $date = trim((string) ($filters['date'] ?? ''));
+        $sort = (string) ($filters['sort'] ?? 'date_depart');
+        $dir = strtoupper((string) ($filters['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = max(1, min(50, (int) ($filters['per_page'] ?? 6)));
+
+        $allowedSorts = [
+            'date_depart' => 't.date_depart ' . $dir . ', t.heure_depart ' .$dir,
+            'prix' => 'p.prix_personne ' . $dir,
+            'depart' => 'ld.libelle ' . $dir,
+            'arrivee' => 'la.libelle ' . $dir,
+            'statut' => 't.statut ' . $dir,
+        ];
+        $orderBy = $allowedSorts[$sort] ?? ('t.date_depart ' . $dir . ', t.heure_depart ' .$dir);
+
+        $where = ['t.deleted_at IS NULL', 'v.deleted_at IS NULL'];$params = [];
+
+        if ($q !== '') {$where[] = '(LOWER(ld.libelle) LIKE ? OR LOWER(la.libelle) LIKE ? OR LOWER(v.marque) LIKE ? OR LOWER(v.numero_matricule) LIKE ?)';
+            $like = '%' . strtolower($q) . '%';
+            $params[] =$like;
+            $params[] =$like;
+            $params[] =$like;
+            $params[] =$like;
+        }
+
+        if ($statut !== '' && in_array($statut, ['programme', 'en_route', 'termine', 'annule'], true)) {$where[] = 't.statut = ?';
+            $params[] =$statut;
+        }
+
+        if ($date !== '') {$where[] = 't.date_depart = ?';
+            $params[] =$date;
+        }
+
+        $whereSql = implode(' AND ',$where);
+
+        $countSql = "
+            SELECT COUNT(*)
+            FROM trajet t
+            INNER JOIN ppt p ON t.id_ppt = p.id
+            INNER JOIN lieu ld ON t.id_lieu_depart = ld.id
+            INNER JOIN lieu la ON t.id_lieu_arrivee = la.id
+            INNER JOIN vehicule v ON t.id_vehicule = v.id
+            WHERE $whereSql";
+        $total = (int) Flight::db()->fetchField($countSql, $params);$totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);$offset = ($page - 1) *$perPage;
+
+        $sql = "
             SELECT
                 t.id,
                 t.id_ppt,
@@ -29,8 +77,8 @@ class TrajetModel
                 t.heure_depart,
                 t.statut,
                 CASE
-                    WHEN t.statut = \'programme\'
-                     AND datetime(t.date_depart || \' \' || t.heure_depart) >= datetime(\'now\')
+                    WHEN t.statut = 'programme'
+                     AND datetime(t.date_depart || ' ' || t.heure_depart) >= datetime('now')
                     THEN 1 ELSE 0
                 END AS reservable
             FROM trajet t
@@ -38,12 +86,19 @@ class TrajetModel
             INNER JOIN lieu ld ON t.id_lieu_depart = ld.id
             INNER JOIN lieu la ON t.id_lieu_arrivee = la.id
             INNER JOIN vehicule v ON t.id_vehicule = v.id
-            WHERE t.deleted_at IS NULL AND v.deleted_at IS NULL
-            ORDER BY t.date_depart ASC, t.heure_depart ASC, t.id ASC';
+            WHERE $whereSql
+            ORDER BY $orderBy, t.id ASC
+            LIMIT ? OFFSET ?";
 
-        $stmt = Flight::db()->runQuery($sql);
+        $stmt = Flight::db()->runQuery($sql, array_merge($params, [$perPage,$offset]));
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
+        ];
     }
 
     public static function create(array $data): int
@@ -53,23 +108,20 @@ class TrajetModel
             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['id_ppt'],
-                $data['id_lieu_depart'],
-                $data['id_lieu_arrivee'],
-                $data['id_vehicule'],
-                $data['date_depart'],
-                $data['heure_depart'],
-                $data['statut'] ?? 'programme',
+                $data['id_lieu_depart'],$data['id_lieu_arrivee'],
+                $data['id_vehicule'],$data['date_depart'],
+                $data['heure_depart'],$data['statut'] ?? 'programme',
             ]
         );
 
         return (int) Flight::db()->lastInsertId();
     }
 
-    public static function terminer_course(int $id, string $statut = 'termine'): bool
+    public static function terminer_course(int $id, string$statut = 'termine'): bool
     {
         $stmt = Flight::db()->runQuery(
             'UPDATE trajet SET statut = ? WHERE id = ? AND deleted_at IS NULL',
-            [$statut, $id]
+            [$statut,$id]
         );
 
         return $stmt->rowCount() > 0;

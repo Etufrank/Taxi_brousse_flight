@@ -15,12 +15,24 @@ class TrajetController
             session_start();
         }
 
-        $roleId = $_SESSION['role_id'] ?? null;
-        $trajets = TrajetModel::getAll();
+        $query = Flight::request()->query;
+        $filters = [
+            'q' => (string) ($query->q ?? ''),
+            'statut' => (string) ($query->statut ?? ''),
+            'date' => (string) ($query->date ?? ''),
+            'sort' => (string) ($query->sort ?? 'date_depart'),
+            'dir' => (string) ($query->dir ?? 'ASC'),
+            'page' => (int) ($query->page ?? 1),
+            'per_page' => 6,
+        ];
+
+        $result = TrajetModel::getAll($filters);
 
         Flight::render('accueil', [
-            'trajets' => $trajets,
-            'role_id' => $roleId,
+            'trajets' => $result['items'],
+            'pagination' => $result,
+            'filters' => $filters,
+            'role_id' => $_SESSION['role_id'] ?? null,
         ]);
     }
 }

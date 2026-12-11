@@ -113,8 +113,23 @@
                                 </p>
                                 <p>Places : <?= htmlspecialchars((string) ($reservation['places'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
                                 <p>Nombre de places : <?= (int) $reservation['nombre_places'] ?></p>
-                                <p>Total : <?= number_format((int) $reservation['prix_personne'] * (int) $reservation['nombre_places'], 0, ',', ' ') ?> Ar</p>
+                                <p>Total : <?= number_format((int) $reservation['montant_total'], 0, ',', ' ') ?> Ar</p>
                                 <p>État : <?= htmlspecialchars((string) $reservation['statut'], ENT_QUOTES, 'UTF-8') ?></p>
+                                <?php if (!empty($reservation['historique_statuts'])): ?>
+                                    <details>
+                                        <summary>Historique des changements</summary>
+                                        <ol>
+                                            <?php foreach ($reservation['historique_statuts'] as $entry): ?>
+                                                <li>
+                                                    <?= htmlspecialchars((string) $entry['old_status'], ENT_QUOTES, 'UTF-8') ?>
+                                                    &rarr;
+                                                    <?= htmlspecialchars((string) $entry['new_status'], ENT_QUOTES, 'UTF-8') ?>
+                                                    (<?= htmlspecialchars((string) $entry['created_at'], ENT_QUOTES, 'UTF-8') ?>)
+                                                </li>
+                                            <?php endforeach; ?>
+                                        </ol>
+                                    </details>
+                                <?php endif; ?>
                             </article>
                         <?php endforeach; ?>
                     </div>

@@ -17,6 +17,17 @@
             <p class="auth-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
 
+        <?php if (!empty($showVerificationResend)): ?>
+            <form class="auth-form" method="post" action="/verify-email/resend">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <div class="field full">
+                    <label for="verification_email">Renvoyer le lien à l'adresse de votre compte</label>
+                    <input type="email" id="verification_email" name="email" required>
+                </div>
+                <button class="btn" type="submit">Renvoyer le lien</button>
+            </form>
+        <?php endif; ?>
+
         <form class="auth-form" method="post" action="/login">
             <div class="field full">
                 <label for="email">Email</label>

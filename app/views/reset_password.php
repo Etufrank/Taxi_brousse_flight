@@ -19,6 +19,7 @@
 
         <?php if (!empty($valid)): ?>
             <form class="auth-form" method="post" action="/reset-password">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="token" value="<?= htmlspecialchars($token ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
                 <div class="field full">

@@ -30,7 +30,8 @@ class SecurityHeadersMiddleware
 		$this->app->response()->header("Content-Security-Policy", $csp);
 		$this->app->response()->header('X-XSS-Protection', '1; mode=block');
 		$this->app->response()->header('X-Content-Type-Options', 'nosniff');
-		$this->app->response()->header('Referrer-Policy', 'no-referrer-when-downgrade');
+		$this->app->response()->header('Referrer-Policy', 'no-referrer');
+		$this->app->response()->header('Cache-Control', 'no-store');
 		$this->app->response()->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
 		$this->app->response()->header('Permissions-Policy', 'geolocation=()');
 	}

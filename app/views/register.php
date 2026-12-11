@@ -16,8 +16,12 @@
         <?php if (!empty($error)): ?>
             <p class="auth-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
+        <?php if (!empty($success)): ?>
+            <p class="auth-success"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
 
         <form class="auth-form" method="post" action="/register">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <div class="field">
                 <label for="nom">Nom</label>
                 <input type="text" id="nom" name="nom" required>

@@ -18,15 +18,6 @@ class ReservationController
         }
     }
 
-    private static function ensureCsrfToken(): string
-    {
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
-
-        return (string) $_SESSION['csrf_token'];
-    }
-
     public static function show(int $tripId): void
     {
         self::startSession();
@@ -37,24 +28,21 @@ class ReservationController
             return;
         }
 
-        helper::requireRole(2);
+        helper::requireRole(2, 4);
         self::renderSelection($tripId);
     }
 
     public static function store(): void
     {
         self::startSession();
-        helper::requireRole(2);
+        helper::requireRole(2, 4);
 
         $request = Flight::request()->data;
         $tripId = (int) ($request->trajet_id ?? 0);
         $token = (string) ($request->csrf_token ?? '');
         $seatIds = $request->places ?? [];
 
-        if (
-            empty($_SESSION['csrf_token']) ||
-            !hash_equals((string) $_SESSION['csrf_token'], $token)
-        ) {
+        if (!helper::isValidCsrfToken($token)) {
             self::renderSelection($tripId, 'Le formulaire a expiré. Vérifie les places et réessaie.');
             return;
         }
@@ -91,7 +79,7 @@ class ReservationController
         Flight::render('clients/reservation', [
             'trip' => $trip,
             'seats' => $seats,
-            'csrfToken' => self::ensureCsrfToken(),
+            'csrfToken' => helper::csrfToken(),
             'error' => $error,
         ]);
     }

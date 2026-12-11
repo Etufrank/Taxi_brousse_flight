@@ -14,8 +14,9 @@ CREATE TABLE IF NOT EXISTS reservation (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER NOT NULL,
     trajet_id INTEGER NOT NULL,
-    statut TEXT NOT NULL DEFAULT 'confirmee'
-        CHECK (statut IN ('confirmee', 'annulee')),
+    prix_unitaire INTEGER NOT NULL DEFAULT 0 CHECK (prix_unitaire >= 0),
+    statut TEXT NOT NULL DEFAULT 'confirmee' CHECK (statut IN ('confirmee', 'annulee')),
+    deleted_at TEXT DEFAULT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id),
     FOREIGN KEY (trajet_id) REFERENCES trajet(id)
@@ -26,8 +27,8 @@ CREATE TABLE IF NOT EXISTS reservation_place (
     reservation_id INTEGER NOT NULL,
     trajet_id INTEGER NOT NULL,
     vehicule_place_id INTEGER NOT NULL,
-    statut TEXT NOT NULL DEFAULT 'confirmee'
-        CHECK (statut IN ('confirmee', 'annulee')),
+    prix_place INTEGER NOT NULL DEFAULT 0 CHECK (prix_place >= 0),
+    statut TEXT NOT NULL DEFAULT 'confirmee' CHECK (statut IN ('confirmee', 'annulee')),
     FOREIGN KEY (reservation_id) REFERENCES reservation(id) ON DELETE CASCADE,
     FOREIGN KEY (trajet_id) REFERENCES trajet(id),
     FOREIGN KEY (vehicule_place_id) REFERENCES vehicule_place(id),
@@ -40,6 +41,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reservation_place_active
 
 CREATE INDEX IF NOT EXISTS idx_reservation_utilisateur
     ON reservation (utilisateur_id, created_at);
+
+CREATE TABLE IF NOT EXISTS reservation_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_id INTEGER NOT NULL,
+    old_status TEXT NOT NULL CHECK (old_status IN ('confirmee', 'annulee')),
+    new_status TEXT NOT NULL CHECK (new_status IN ('confirmee', 'annulee')),
+    changed_by INTEGER DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (reservation_id) REFERENCES reservation(id) ON DELETE CASCADE,
+    FOREIGN KEY (changed_by) REFERENCES utilisateur(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reservation_status_history
+    ON reservation_status_history (reservation_id, created_at, id);
 
 -- Crée une place numérotée pour chaque place déclarée sur les véhicules existants.
 WITH RECURSIVE numeros(numero) AS (

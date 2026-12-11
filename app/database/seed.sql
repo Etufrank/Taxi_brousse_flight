@@ -6,10 +6,10 @@ INSERT OR IGNORE INTO role (id, code, libelle) VALUES
     (3, 'visiteur', 'Visiteur'),
     (4, 'gestionnaire', 'Gestionnaire');
 
-INSERT OR IGNORE INTO utilisateur (id, role_id, nom, prenom, email, mot_de_passe_hash, actif) VALUES
-    (1, 1, 'Admin', 'User', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-    (2, 4, 'Gestionnaire', 'Gare', 'gestionnaire@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-    (3, 2, 'Rakoto', 'Jean', 'client@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1);
+INSERT OR IGNORE INTO utilisateur (id, role_id, nom, prenom, email, mot_de_passe_hash, actif, email_verified_at) VALUES
+    (1, 1, 'Admin', 'User', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, datetime('now')),
+    (2, 4, 'Gestionnaire', 'Gare', 'gestionnaire@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, datetime('now')),
+    (3, 2, 'Rakoto', 'Jean', 'client@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, datetime('now'));
 
 INSERT OR IGNORE INTO lieu (id, libelle) VALUES
     (1, 'Antananarivo'),

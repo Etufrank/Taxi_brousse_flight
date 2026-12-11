@@ -192,4 +192,150 @@ class ReservationModel
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public static function transitionStatus(int $reservationId, string $newStatus, int $actorId): void
+    {
+        if ($newStatus !== 'annulee') {
+            throw new InvalidArgumentException('Transition de réservation non autorisée.');
+        }
+
+        $db = self::database();
+        $db->beginTransaction();
+
+        try {
+            $stmt = $db->runQuery(
+                'SELECT statut FROM reservation WHERE id = ? AND deleted_at IS NULL',
+                [$reservationId]
+            );
+            $oldStatus = $stmt->fetchColumn();
+            if ($oldStatus !== 'confirmee') {
+                throw new InvalidArgumentException('Seule une réservation confirmée peut être annulée.');
+            }
+
+            $updated = $db->runQuery(
+                "UPDATE reservation SET statut = 'annulee' WHERE id = ? AND statut = 'confirmee'",
+                [$reservationId]
+            );
+            if ($updated->rowCount() !== 1) {
+                throw new RuntimeException('La réservation a changé entre-temps. Rechargez la page.');
+            }
+
+            $db->runQuery(
+                "UPDATE reservation_place SET statut = 'annulee'
+                 WHERE reservation_id = ? AND statut = 'confirmee'",
+                [$reservationId]
+            );
+            $db->runQuery(
+                'INSERT INTO reservation_status_history
+                    (reservation_id, old_status, new_status, changed_by)
+                 VALUES (?, ?, ?, ?)',
+                [$reservationId, $oldStatus, $newStatus, $actorId]
+            );
+            AuditLogModel::record($actorId, 'reservation.status_changed', 'reservation', $reservationId, [
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+            ]);
+            $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    public static function getStatusHistory(int $reservationId): array
+    {
+        $stmt = self::database()->runQuery(
+            'SELECT h.old_status, h.new_status, h.created_at, u.nom, u.prenom
+             FROM reservation_status_history h
+             LEFT JOIN utilisateur u ON u.id = h.changed_by
+             WHERE h.reservation_id = ?
+             ORDER BY h.created_at ASC, h.id ASC',
+            [$reservationId]
+        );
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function paginateForAdmin(array $filters = []): array
+    {
+        $status = (string) ($filters['status'] ?? '');
+        $userId = max(0, (int) ($filters['user_id'] ?? 0));
+        $date = trim((string) ($filters['date'] ?? ''));
+        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = max(1, min(50, (int) ($filters['per_page'] ?? 20)));
+
+        $where = ['r.deleted_at IS NULL'];
+        $params = [];
+        if (in_array($status, ['confirmee', 'annulee'], true)) {
+            $where[] = 'r.statut = ?';
+            $params[] = $status;
+        }
+        if ($userId > 0) {
+            $where[] = 'r.utilisateur_id = ?';
+            $params[] = $userId;
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+            $where[] = 'date(r.created_at) = date(?)';
+            $params[] = $date;
+        }
+
+        $whereSql = implode(' AND ', $where);
+        $total = (int) Flight::db()->fetchField(
+            "SELECT COUNT(*) FROM reservation r WHERE $whereSql",
+            $params
+        );
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $offset = ($page - 1) * $perPage;
+        $stmt = Flight::db()->runQuery(
+            "SELECT r.id, r.statut, r.created_at, u.id AS utilisateur_id,
+                    u.nom, u.prenom, u.email, t.date_depart, t.heure_depart,
+                    ld.libelle AS lieu_depart, la.libelle AS lieu_arrivee
+             FROM reservation r
+             INNER JOIN utilisateur u ON u.id = r.utilisateur_id
+             INNER JOIN trajet t ON t.id = r.trajet_id
+             INNER JOIN lieu ld ON ld.id = t.id_lieu_depart
+             INNER JOIN lieu la ON la.id = t.id_lieu_arrivee
+             WHERE $whereSql
+             ORDER BY r.created_at DESC, r.id DESC
+             LIMIT ? OFFSET ?",
+            array_merge($params, [$perPage, $offset])
+        );
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    public static function findAdminDetail(int $reservationId): ?array
+    {
+        $stmt = self::database()->runQuery(
+            "SELECT r.id, r.statut, r.prix_unitaire, r.created_at,
+                    u.nom, u.prenom, u.email, t.date_depart, t.heure_depart,
+                    ld.libelle AS lieu_depart, la.libelle AS lieu_arrivee,
+                    COUNT(rp.id) AS nombre_places,
+                    COALESCE(SUM(rp.prix_place), r.prix_unitaire) AS montant_total,
+                    GROUP_CONCAT(vp.numero, ', ') AS places
+             FROM reservation r
+             INNER JOIN utilisateur u ON u.id = r.utilisateur_id
+             INNER JOIN trajet t ON t.id = r.trajet_id
+             INNER JOIN lieu ld ON ld.id = t.id_lieu_depart
+             INNER JOIN lieu la ON la.id = t.id_lieu_arrivee
+             LEFT JOIN reservation_place rp ON rp.reservation_id = r.id
+             LEFT JOIN vehicule_place vp ON vp.id = rp.vehicule_place_id
+             WHERE r.id = ? AND r.deleted_at IS NULL
+             GROUP BY r.id",
+            [$reservationId]
+        );
+        $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $reservation ?: null;
+    }
 }

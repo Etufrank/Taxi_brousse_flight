@@ -38,9 +38,11 @@ class ApiExampleController {
 		$users_filtered = array_filter($users, function($data) use ($id) {
 			return $data['id'] === (int) $id;
 		});
-		if($users_filtered) {
-			$user = array_pop($users_filtered);
+		if (!$users_filtered) {
+			$this->app->json([ 'error' => 'Utilisateur introuvable' ], 404, true, 'utf-8', JSON_PRETTY_PRINT);
+			return;
 		}
+		$user = array_pop($users_filtered);
 		$this->app->json($user, 200, true, 'utf-8', JSON_PRETTY_PRINT);
 	}
 

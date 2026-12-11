@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\AdminController;
 use app\controllers\ClientController;
 use app\controllers\ReservationController;
 use app\controllers\TrajetController;
@@ -23,7 +24,7 @@ $router->group('', function (Router $router) {
         $db = Flight::db();
 
         $stats = [
-            'utilisateurs' => (int) $db->fetchField('SELECT COUNT(*) FROM utilisateur WHERE deleted_at IS NULL'),
+            'utilisateurs' => (int) $db->fetchField('SELECT COUNT(*) FROM utilisateur WHERE actif = 1 AND deleted_at IS NULL'),
             'gestionnaires' => (int) $db->fetchField('SELECT COUNT(*) FROM utilisateur WHERE role_id = 4 AND actif = 1 AND deleted_at IS NULL'),
             'clients' => (int) $db->fetchField('SELECT COUNT(*) FROM utilisateur WHERE role_id = 2 AND actif = 1 AND deleted_at IS NULL'),
             'vehicules' => (int) $db->fetchField('SELECT COUNT(*) FROM vehicule WHERE actif = 1 AND deleted_at IS NULL'),
@@ -39,6 +40,10 @@ $router->group('', function (Router $router) {
     $router->post('/users', [AuthController::class, 'store']);
     $router->post('/users/@id:[0-9]+/update', [AuthController::class, 'update']);
     $router->post('/users/@id:[0-9]+/delete', [AuthController::class, 'destroy']);
+    $router->get('/admin/journal', [AdminController::class, 'journal']);
+    $router->get('/admin/reservations', [AdminController::class, 'reservations']);
+    $router->get('/admin/reservations/@id:[0-9]+', [AdminController::class, 'reservation']);
+    $router->post('/admin/reservations/@id:[0-9]+/status', [AdminController::class, 'changeReservationStatus']);
 
     $router->get('/login', [AuthController::class, 'showLogin']);
     $router->post('/login', [AuthController::class, 'login']);
@@ -56,6 +61,8 @@ $router->group('', function (Router $router) {
     $router->post('/forgot-password', [AuthController::class, 'sendResetLink']);
     $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
     $router->post('/reset-password', [AuthController::class, 'resetPassword']);
+    $router->get('/verify-email', [AuthController::class, 'verifyEmail']);
+    $router->post('/verify-email/resend', [AuthController::class, 'resendVerification']);
 
     $router->get('/logout', [AuthController::class, 'logout']);
 
