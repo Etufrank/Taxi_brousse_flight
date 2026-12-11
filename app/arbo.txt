@@ -1,0 +1,48 @@
+.
+├── arbo.txt
+├── cache
+├── commands
+│   └── SampleDatabaseCommand.php
+├── config
+│   ├── bootstrap.php
+│   ├── config.php
+│   ├── config_sample.php
+│   ├── routes.php
+│   └── services.php
+├── controllers
+│   ├── ApiExampleController.php
+│   ├── AuthController.php
+│   ├── ClientController.php
+│   ├── ReservationController.php
+│   └── TrajetController.php
+├── database
+│   ├── database.sqlite
+│   ├── reservation.sql
+│   ├── trajet.sql
+│   └── user.sql
+├── helpers
+│   └── helper.php
+├── log
+├── middlewares
+│   └── SecurityHeadersMiddleware.php
+├── models
+│   ├── ReservationModel.php
+│   ├── TrajetModel.php
+│   └── UserModel.php
+├── utils
+└── views
+    ├── 404.php
+    ├── accueil.php
+    ├── admin
+    │   └── dashboard.php
+    ├── clients
+    │   ├── accueil.php
+    │   └── reservation.php
+    ├── dashboard.php
+    ├── forgot_password.php
+    ├── login.php
+    ├── register.php
+    ├── reset_password.php
+    └── welcome.php
+
+14 directories, 32 files

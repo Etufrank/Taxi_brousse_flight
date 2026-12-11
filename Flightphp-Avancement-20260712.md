@@ -67,9 +67,9 @@
 - [oui] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-Lorsqu'un utilisateur recherche un trajet sur un site de réservation de vols, son navigateur localise le serveur de la compagnie sur Internet et lui envoie sa demande, permettant au serveur de vérifier les disponibilités et les tarifs dans sa base de données.
-Le serveur renvoie ensuite les résultats correspondants à travers le réseau jusqu'au navigateur, qui les décode pour afficher la liste des vols à l'écran. 
+Le navigateur envoie une requête HTTP (GET ou POST) vers l'application FlightPHP, qui fait correspondre l'URL à une route et appelle le contrôleur associé.
+Le contrôleur exécute la logique métier et interroge la base SQLite via PDO si nécessaire, puis demande à FlightPHP de préparer la vue.
+Enfin, FlightPHP renvoie la réponse HTML générée au navigateur, qui l'affiche à l'utilisateur.
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche

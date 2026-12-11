@@ -38,6 +38,7 @@ class TrajetModel
             INNER JOIN lieu ld ON t.id_lieu_depart = ld.id
             INNER JOIN lieu la ON t.id_lieu_arrivee = la.id
             INNER JOIN vehicule v ON t.id_vehicule = v.id
+            WHERE t.deleted_at IS NULL AND v.deleted_at IS NULL
             ORDER BY t.date_depart ASC, t.heure_depart ASC, t.id ASC';
 
         $stmt = Flight::db()->runQuery($sql);
@@ -48,7 +49,7 @@ class TrajetModel
     public static function create(array $data): int
     {
         Flight::db()->runQuery(
-            'INSERT INTO trajet (id_ppt, id_lieu_depart, id_lieu_arrivee, id_vehicule, date_depart, heure_depart, statut) 
+            'INSERT INTO trajet (id_ppt, id_lieu_depart, id_lieu_arrivee, id_vehicule, date_depart, heure_depart, statut)
             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['id_ppt'],
@@ -57,21 +58,30 @@ class TrajetModel
                 $data['id_vehicule'],
                 $data['date_depart'],
                 $data['heure_depart'],
-                $data['statut'] ?? 'programmé',
+                $data['statut'] ?? 'programme',
             ]
         );
 
-        return Flight::db()->lastInsertId();
+        return (int) Flight::db()->lastInsertId();
     }
 
-    public static function terminer_course(int $id, string $statut = 'terminé'): bool
+    public static function terminer_course(int $id, string $statut = 'termine'): bool
     {
-    $stmt = Flight::db()->runQuery(
-        'UPDATE trajet SET statut = ? WHERE id = ?',
-        [$statut, $id]
-    );
+        $stmt = Flight::db()->runQuery(
+            'UPDATE trajet SET statut = ? WHERE id = ? AND deleted_at IS NULL',
+            [$statut, $id]
+        );
 
-    return $stmt->rowCount() > 0;
-    }   
+        return $stmt->rowCount() > 0;
+    }
 
+    public static function softDelete(int $id): bool
+    {
+        $stmt = Flight::db()->runQuery(
+            'UPDATE trajet SET deleted_at = datetime(\'now\') WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        );
+
+        return $stmt->rowCount() > 0;
+    }
 }

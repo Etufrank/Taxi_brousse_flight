@@ -43,6 +43,8 @@ class ReservationModel
             INNER JOIN ppt p ON p.id = t.id_ppt
             INNER JOIN vehicule v ON v.id = t.id_vehicule
             WHERE t.id = ?
+              AND t.deleted_at IS NULL
+              AND v.deleted_at IS NULL
               AND t.statut = 'programme'
               AND datetime(t.date_depart || ' ' || t.heure_depart) >= datetime('now')",
             [$tripId]
@@ -67,7 +69,7 @@ class ReservationModel
                 ON rp.trajet_id = t.id
                 AND rp.vehicule_place_id = vp.id
                 AND rp.statut = 'confirmee'
-            WHERE t.id = ?
+            WHERE t.id = ? AND t.deleted_at IS NULL
             ORDER BY vp.numero ASC",
             [$tripId]
         );
@@ -93,11 +95,13 @@ class ReservationModel
 
         try {
             $tripStmt = $db->runQuery(
-                "SELECT id, id_vehicule
-                FROM trajet
-                WHERE id = ?
-                  AND statut = 'programme'
-                  AND datetime(date_depart || ' ' || heure_depart) >= datetime('now')",
+                "SELECT t.id, t.id_vehicule, p.prix_personne
+                FROM trajet t
+                INNER JOIN ppt p ON p.id = t.id_ppt
+                WHERE t.id = ?
+                  AND t.deleted_at IS NULL
+                  AND t.statut = 'programme'
+                  AND datetime(t.date_depart || ' ' || t.heure_depart) >= datetime('now')",
                 [$tripId]
             );
             $trip = $tripStmt->fetch(PDO::FETCH_ASSOC);
@@ -105,6 +109,8 @@ class ReservationModel
             if (!$trip) {
                 throw new RuntimeException('Ce trajet n’est plus disponible à la réservation.');
             }
+
+            $prixUnitaire = (int) $trip['prix_personne'];
 
             $placeholders = implode(',', array_fill(0, count($seatIds), '?'));
             $params = array_merge([(int) $trip['id_vehicule']], $seatIds);
@@ -121,15 +127,15 @@ class ReservationModel
             }
 
             $db->runQuery(
-                'INSERT INTO reservation (utilisateur_id, trajet_id, statut) VALUES (?, ?, ?)',
-                [$userId, $tripId, 'confirmee']
+                'INSERT INTO reservation (utilisateur_id, trajet_id, prix_unitaire, statut) VALUES (?, ?, ?, ?)',
+                [$userId, $tripId, $prixUnitaire, 'confirmee']
             );
             $reservationId = (int) $db->lastInsertId();
 
             foreach ($validSeatIds as $seatId) {
                 $db->runQuery(
-                    'INSERT INTO reservation_place (reservation_id, trajet_id, vehicule_place_id, statut) VALUES (?, ?, ?, ?)',
-                    [$reservationId, $tripId, $seatId, 'confirmee']
+                    'INSERT INTO reservation_place (reservation_id, trajet_id, vehicule_place_id, prix_place, statut) VALUES (?, ?, ?, ?, ?)',
+                    [$reservationId, $tripId, $seatId, $prixUnitaire, 'confirmee']
                 );
             }
 
@@ -161,13 +167,15 @@ class ReservationModel
             "SELECT
                 r.id,
                 r.statut,
+                r.prix_unitaire,
                 r.created_at,
                 t.date_depart,
                 t.heure_depart,
                 ld.libelle AS lieu_depart,
                 la.libelle AS lieu_arrivee,
-                p.prix_personne,
+                COALESCE(NULLIF(r.prix_unitaire, 0), p.prix_personne) AS prix_personne,
                 COUNT(rp.id) AS nombre_places,
+                COALESCE(SUM(COALESCE(NULLIF(rp.prix_place, 0), r.prix_unitaire, p.prix_personne)), 0) AS montant_total,
                 GROUP_CONCAT(vp.numero, ', ') AS places
             FROM reservation r
             INNER JOIN trajet t ON t.id = r.trajet_id
@@ -176,7 +184,7 @@ class ReservationModel
             INNER JOIN ppt p ON p.id = t.id_ppt
             LEFT JOIN reservation_place rp ON rp.reservation_id = r.id
             LEFT JOIN vehicule_place vp ON vp.id = rp.vehicule_place_id
-            WHERE r.utilisateur_id = ?
+            WHERE r.utilisateur_id = ? AND r.deleted_at IS NULL
             GROUP BY r.id
             ORDER BY r.created_at DESC, r.id DESC",
             [$userId]

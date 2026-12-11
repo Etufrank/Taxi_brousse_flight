@@ -15,12 +15,12 @@ class TrajetController
             session_start();
         }
 
-        $role = $_SESSION['role'] ?? 'visiteur';
+        $roleId = $_SESSION['role_id'] ?? null;
         $trajets = TrajetModel::getAll();
 
         Flight::render('accueil', [
             'trajets' => $trajets,
-            'role' => $role,
+            'role_id' => $roleId,
         ]);
     }
 }
